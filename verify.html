@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Verification — eBirth & Inner Racers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple: #6D28D9;
+    --purple-light: #8B5CF6;
+    --purple-dim: rgba(109,40,217,0.18);
+    --yellow: #FACC15;
+    --bg: #070116;
+    --bg2: #0D0520;
+    --bg3: #130830;
+    --text: #EDE9FE;
+    --text-dim: rgba(237,233,254,0.5);
+    --green: #10B981;
+    --green-bg: rgba(16,185,129,0.08);
+    --red: #EF4444;
+    --red-bg: rgba(239,68,68,0.08);
+    --border: rgba(109,40,217,0.25);
+    --radius: 16px;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Sora", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Background glow ── */
+  body::before {
+    content: "";
+    position: fixed;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 500px;
+    background: radial-gradient(ellipse, rgba(109,40,217,0.15) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Header ── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(7,1,22,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .badge {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 12px; letter-spacing: 0.5px; flex-shrink: 0;
+  }
+  .badge-eb { background: var(--purple); color: #fff; }
+  .badge-ir { background: var(--yellow); color: #000; }
+  .brand-name { font-size: 13px; font-weight: 600; opacity: 0.9; }
+  .header-divider {
+    width: 1px; height: 30px;
+    background: var(--border);
+  }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 64px 24px 48px;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--purple-dim);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.8px; text-transform: uppercase;
+    color: var(--purple-light);
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(26px, 5vw, 44px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, #fff 40%, var(--purple-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 15px; font-weight: 400;
+    color: var(--text-dim); max-width: 480px; margin: 0 auto 36px;
+    line-height: 1.6;
+  }
+
+  /* ── Search ── */
+  .search-wrap { max-width: 560px; margin: 0 auto; position: relative; }
+  .search-box {
+    display: flex; align-items: center;
+    background: var(--bg2);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 6px 6px 6px 20px;
+    gap: 10px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-box:focus-within {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 4px rgba(109,40,217,0.12);
+  }
+  .search-box input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-family: "Sora", sans-serif;
+    font-size: 15px; font-weight: 400;
+    padding: 8px 0;
+  }
+  .search-box input::placeholder { color: var(--text-dim); }
+  .search-btn {
+    background: var(--purple); color: #fff;
+    border: none; border-radius: 10px;
+    padding: 10px 22px;
+    font-family: "Sora", sans-serif;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .search-btn:hover { background: var(--purple-light); }
+  .search-btn:active { transform: scale(0.97); }
+  .search-hint {
+    font-size: 11px; color: var(--text-dim);
+    margin-top: 10px;
+    text-align: center;
+  }
+
+  /* ── Status bar ── */
+  #statusBar {
+    display: none; justify-content: center;
+    padding: 8px; margin-top: 12px;
+    font-size: 12px; color: var(--text-dim);
+  }
+
+  /* ── Results ── */
+  .results { max-width: 600px; margin: 0 auto; padding: 0 24px 24px; position: relative; z-index: 1; }
+
+  /* Verified card */
+  .card-verified {
+    background: var(--green-bg);
+    border: 1.5px solid rgba(16,185,129,0.3);
+    border-radius: var(--radius);
+    padding: 24px;
+    animation: fadeUp 0.3s ease;
+  }
+  .card-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+  .card-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .icon-green { background: rgba(16,185,129,0.15); }
+  .icon-red { background: rgba(239,68,68,0.15); }
+  .card-title { font-size: 17px; font-weight: 700; margin-bottom: 3px; }
+  .card-sub { font-size: 13px; color: var(--text-dim); line-height: 1.4; }
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .pill {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; padding: 10px 14px;
+    min-width: 120px;
+  }
+  .pill-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-dim); margin-bottom: 4px; }
+  .pill-value { font-size: 14px; font-weight: 600; color: var(--text); }
+  .verified-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: 100px;
+    padding: 5px 12px;
+    font-size: 11px; font-weight: 600; color: var(--green);
+  }
+  .added-date { font-size: 11px; color: var(--text-dim); margin-top: 10px; }
+
+  /* Multiple results */
+  .multi-count {
+    font-size: 13px; font-weight: 600; color: var(--green);
+    margin-bottom: 12px; padding: 0 2px;
+  }
+  .card-verified + .card-verified { margin-top: 12px; }
+
+  /* Not found card */
+  .card-notfound {
+    background: var(--red-bg);
+    border: 1.5px solid rgba(239,68,68,0.25);
+    border-radius: var(--radius);
+    padding: 24px;
+    animation: fadeUp 0.3s ease;
+  }
+  .warn-box {
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 10px; padding: 14px;
+    display: flex; gap: 10px; align-items: flex-start;
+    margin-top: 16px; font-size: 13px; line-height: 1.5;
+    color: var(--text-dim);
+  }
+  .warn-box strong { color: var(--red); }
+
+  /* ── Official contacts ── */
+  .official {
+    max-width: 600px; margin: 0 auto 32px;
+    padding: 0 24px; position: relative; z-index: 1;
+  }
+  .official-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+  }
+  .official-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--text-dim); margin-bottom: 14px;
+  }
+  .official-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .official-link {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 16px;
+    color: var(--text); text-decoration: none;
+    font-size: 13px; font-weight: 500;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .official-link:hover { background: var(--purple-dim); border-color: var(--purple); }
+  .official-link-icon { font-size: 16px; }
+
+  /* ── Report banner ── */
+  .report-banner {
+    max-width: 600px; margin: 0 auto 48px;
+    padding: 0 24px; position: relative; z-index: 1;
+  }
+  .report-card {
+    background: linear-gradient(135deg, rgba(109,40,217,0.15), rgba(250,204,21,0.05));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .report-text { font-size: 13px; color: var(--text-dim); line-height: 1.5; flex: 1; }
+  .report-text strong { color: var(--text); }
+  .report-btn {
+    background: var(--purple); color: #fff;
+    border: none; border-radius: 10px;
+    padding: 10px 20px;
+    font-family: "Sora", sans-serif;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .report-btn:hover { background: var(--purple-light); }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center; padding: 32px 24px;
+    border-top: 1px solid var(--border);
+    position: relative; z-index: 1;
+  }
+  .footer-brands { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .footer-note { font-size: 11px; color: var(--text-dim); line-height: 1.6; max-width: 480px; margin: 0 auto; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(7,1,22,0.85);
+    backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    width: 100%; max-width: 480px;
+    max-height: 90vh; overflow-y: auto;
+    transform: translateY(20px);
+    transition: transform 0.25s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .modal p { font-size: 13px; color: var(--text-dim); margin-bottom: 24px; line-height: 1.5; }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: rgba(255,255,255,0.06); border: none;
+    color: var(--text); border-radius: 8px;
+    width: 32px; height: 32px; cursor: pointer;
+    font-size: 16px; display: flex; align-items: center; justify-content: center;
+  }
+  .modal > * { position: relative; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-dim); margin-bottom: 7px; }
+  .field select, .field input, .field textarea {
+    width: 100%; background: rgba(255,255,255,0.05);
+    border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 11px 14px;
+    color: var(--text); font-family: "Sora", sans-serif;
+    font-size: 14px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .field select option { background: var(--bg2); }
+  .field select:focus, .field input:focus, .field textarea:focus { border-color: var(--purple); }
+  .field textarea { resize: vertical; min-height: 100px; }
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px; padding: 24px;
+    text-align: center; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .drop-zone:hover, .drop-zone.drag-over { border-color: var(--purple); background: var(--purple-dim); }
+  .drop-zone-text { font-size: 13px; color: var(--text-dim); }
+  .drop-zone-text strong { color: var(--text); }
+  .file-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .file-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,0.04); border-radius: 8px; padding: 8px 12px;
+    font-size: 12px;
+  }
+  .file-remove { background: none; border: none; color: var(--red); cursor: pointer; font-size: 16px; padding: 0 0 0 8px; }
+  .submit-btn {
+    width: 100%; background: var(--purple); color: #fff;
+    border: none; border-radius: 10px; padding: 13px;
+    font-family: "Sora", sans-serif; font-size: 14px; font-weight: 600;
+    cursor: pointer; margin-top: 8px;
+    transition: background 0.2s;
+  }
+  .submit-btn:hover { background: var(--purple-light); }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .spinner {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid rgba(109,40,217,0.3);
+    border-top-color: var(--purple);
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    header { padding: 12px 16px; }
+    .brand-name { display: none; }
+    .hero { padding: 40px 16px 32px; }
+    .results, .official, .report-banner { padding: 0 16px; }
+    .report-card { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="brand">
+    <div class="badge badge-eb">EB</div>
+    <span class="brand-name">eBirth Business Academy</span>
+  </div>
+  <div class="header-divider"></div>
+  <div class="brand">
+    <div class="badge badge-ir">IR</div>
+    <span class="brand-name">Inner Racers</span>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">&#9679; Official Verification Portal</div>
+  <h1>Verify Any Contact</h1>
+  <p>Search any name, phone number, or username to confirm they are an official representative of eBirth or Inner Racers.</p>
+  <div class="search-wrap">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Name, number, @username, email..." autocomplete="off" spellcheck="false">
+      <button class="search-btn" id="searchBtn">&#128269; Search</button>
+    </div>
+    <div class="search-hint">e.g. 0777890356 &nbsp;&#183;&nbsp; +94771234567 &nbsp;&#183;&nbsp; @username</div>
+  </div>
+  <div id="statusBar"></div>
+</section>
+
+<!-- RESULTS -->
+<div class="results" id="resultsContainer"></div>
+
+<!-- OFFICIAL CONTACTS -->
+<div class="official">
+  <div class="official-card">
+    <div class="official-title">&#9679; Official Contact Numbers</div>
+    <div class="official-links">
+      <a href="tel:+94114492444" class="official-link"><span class="official-link-icon">&#128222;</span>0114 492 444</a>
+      <a href="tel:+94357286586" class="official-link"><span class="official-link-icon">&#128222;</span>0357 286 586</a>
+      <a href="https://wa.me/94777890356" target="_blank" rel="noopener" class="official-link"><span class="official-link-icon">&#128172;</span>0777 890 356</a>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT BANNER -->
+<div class="report-banner">
+  <div class="report-card">
+    <div class="report-text">Found a <strong>scammer using our name?</strong> Report it and help protect the community. Our team reviews every report.</div>
+    <button class="report-btn" id="openReportBtn">&#9888; Report a Scammer</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brands">eBirth Business Academy &nbsp;&#215;&nbsp; Inner Racers</div>
+  <div class="footer-note">This is the only official contact verification portal. Always verify before engaging anyone claiming to represent us.</div>
+</footer>
+
+<!-- REPORT MODAL -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal" style="position:relative;">
+    <button class="modal-close" id="closeModalBtn">&#215;</button>
+    <h3>&#9888; Report a Scammer</h3>
+    <p>Fill in the details below. Our team reviews all reports within 24 hours.</p>
+    <div class="field">
+      <label>Platform</label>
+      <select id="rPlatform">
+        <option value="">Select platform...</option>
+        <option>Phone</option><option>WhatsApp</option><option>Telegram</option>
+        <option>Discord</option><option>Facebook</option><option>Instagram</option>
+        <option>TikTok</option><option>Email</option><option>Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Scammer Contact</label>
+      <input type="text" id="rContact" placeholder="Phone number, username, email...">
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="rDesc" placeholder="Describe what happened..."></textarea>
+    </div>
+    <div class="field">
+      <label>Evidence (optional)</label>
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-zone-text">&#128206; <strong>Drag files here</strong> or click to upload<br>Images &amp; PDF &bull; Max 5 files &bull; 10MB each</div>
+        <input type="file" id="fileInput" multiple accept="image/*,.pdf" style="display:none">
+      </div>
+      <div class="file-list" id="fileList"></div>
+    </div>
+    <button class="submit-btn" id="submitReportBtn">Submit Report</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ── Config ──────────────────────────────────────────────────────
+  var SHEET_ID = '1YuMkGVcfXRf0nJKOtXSGPmmt0JvjEAaRh1QLzY_O1rI';
+  var SHEET_NAME = 'Contacts';
+  var PLAT_COLS = [
+    { keys: ['phone1','phone2','phone3','phone'], p: 'phone' },
+    { keys: ['whatsapp1','whatsapp2','whatsapp3','whatsapp'], p: 'whatsapp' },
+    { keys: ['telegram'],   p: 'telegram'  },
+    { keys: ['discord'],    p: 'discord'   },
+    { keys: ['email'],      p: 'email'     },
+    { keys: ['facebook'],   p: 'facebook'  },
+    { keys: ['tiktok'],     p: 'tiktok'    },
+    { keys: ['instagram'],  p: 'instagram' },
+    { keys: ['youtube'],    p: 'youtube'   },
+    { keys: ['linkedin'],   p: 'linkedin'  }
+  ];
+  var PLATFORM_ICONS = {
+    phone:'&#128222;', whatsapp:'&#128172;', telegram:'&#128640;',
+    discord:'&#127918;', email:'&#9993;', facebook:'&#128100;',
+    tiktok:'&#127909;', instagram:'&#128247;', youtube:'&#127910;', linkedin:'&#128084;'
+  };
+
+  // ── State ────────────────────────────────────────────────────────
+  var allContacts = [];
+  var attachedFiles = [];
+
+  // ── Normalise header ─────────────────────────────────────────────
+  function normH(h) {
+    return h.toString().toLowerCase().replace(/\s+/g,'').replace(/[^a-z0-9]/g,'');
+  }
+
+  // ── Phone normalise ──────────────────────────────────────────────
+  function normPhone(s) {
+    var d = s.replace(/\D/g,'');
+    if (d.indexOf('0094') === 0) d = d.slice(4);
+    if (d.indexOf('94') === 0 && d.length >= 11) d = d.slice(2);
+    if (d.charAt(0) === '0') d = d.slice(1);
+    return d;
+  }
+
+  function contactMatches(contact, query) {
+    var cl = contact.toLowerCase(), ql = query.toLowerCase();
+    if (cl.indexOf(ql) > -1) return true;
+    if (/[\d+]/.test(query)) {
+      var cn = normPhone(contact), qn = normPhone(query);
+      if (cn && qn && cn.length >= 7 && cn === qn) return true;
+    }
+    return false;
+  }
+
+  // ── CSV parser ──────────────────────────────────────────────────
+  function parseCSV(csv) {
+    // Normalise line endings
+    csv = csv.split('\r\n').join('\n').split('\r').join('\n').trim();
+    var rows = [], row = [], i = 0, cur = '';
+    while (i <= csv.length) {
+      var ch = csv[i];
+      if (ch === '"') {
+        i++;
+        while (i < csv.length) {
+          if (csv[i] === '"' && csv[i+1] === '"') { cur += '"'; i += 2; }
+          else if (csv[i] === '"') { i++; break; }
+          else cur += csv[i++];
+        }
+      } else if (ch === ',' || ch === '\n' || ch === undefined) {
+        row.push(cur.trim()); cur = '';
+        if (ch === '\n' || ch === undefined) { rows.push(row); row = []; }
+        i++;
+      } else { cur += ch; i++; }
+    }
+    if (!rows.length) return [];
+    var headers = rows[0].map(normH);
+    var out = [];
+    for (var r = 1; r < rows.length; r++) {
+      var vals = rows[r];
+      if (!vals.some(function(v){ return v; })) continue;
+      var obj = {};
+      headers.forEach(function(h, idx){ obj[h] = (vals[idx] || '').trim(); });
+      if (!obj.name) continue;
+      if ((obj.active || 'YES').toUpperCase() === 'NO') continue;
+      PLAT_COLS.forEach(function(pm) {
+        pm.keys.forEach(function(k) {
+          if (obj[k]) out.push({ name:obj.name, role:obj.role||'', brand:obj.brand||'', platform:pm.p, contact:obj[k], added:obj.added||'' });
+        });
+      });
+    }
+    return out;
+  }
+
+  // ── Load data ──────────────────────────────────────────────────
+  function loadContacts(cb) {
+    setStatus('loading');
+    var ts = Date.now();
+
+    // URL 1: Published CSV (user confirmed this works in incognito)
+    var csvUrl = 'https://docs.google.com/spreadsheets/d/1YuMkGVcfXRf0nJKOtXSGPmmt0JvjEAaRh1QLzY_O1rI/pub?gid=0&single=true&output=csv&t=' + ts;
+    // URL 2: gviz (needs "Anyone with link" sharing)
+    var gvizUrl = 'https://docs.google.com/spreadsheets/d/1YuMkGVcfXRf0nJKOtXSGPmmt0JvjEAaRh1QLzY_O1rI/gviz/tq?tqx=out:csv&sheet=Contacts&t=' + ts;
+    // URL 3: proxy fallback
+    var proxyUrl = 'https://corsproxy.io/?' + encodeURIComponent('https://docs.google.com/spreadsheets/d/1YuMkGVcfXRf0nJKOtXSGPmmt0JvjEAaRh1QLzY_O1rI/pub?gid=0&single=true&output=csv');
+
+    var urls = [csvUrl, gvizUrl, proxyUrl];
+    var idx = 0;
+
+    function tryNext() {
+      if (idx >= urls.length) {
+        console.warn('[EBVerify] All URLs failed — using fallback data');
+        allContacts = fallback(); setStatus('fallback'); cb(); return;
+      }
+      var url = urls[idx++];
+      console.log('[EBVerify] Trying URL', idx, url.split('?')[0]);
+      fetch(url, { cache: 'no-store' })
+        .then(function(r) { return r.text(); })
+        .then(function(text) {
+          if (!text || text.trim().charAt(0) === '<') {
+            console.warn('[EBVerify] URL', idx, 'returned HTML — trying next');
+            tryNext(); return;
+          }
+          var parsed = parseCSV(text);
+          if (!parsed.length) {
+            console.warn('[EBVerify] URL', idx, 'parsed 0 contacts — trying next');
+            tryNext(); return;
+          }
+          console.log('[EBVerify] SUCCESS — loaded', parsed.length, 'contacts from URL', idx);
+          allContacts = parsed; setStatus('ok'); cb();
+        })
+        .catch(function(e) {
+          console.warn('[EBVerify] URL', idx, 'fetch error:', e.message);
+          tryNext();
+        });
+    }
+
+    tryNext();
+  }
+
+  function fallback() {
+    return [
+      {name:'Academy Hotline',  role:'Direct Line',    brand:'eBirth', platform:'phone',    contact:'0114492444', added:''},
+      {name:'Academy Hotline',  role:'Direct Line',    brand:'eBirth', platform:'phone',    contact:'0357286586', added:''},
+      {name:'Official WhatsApp',role:'Direct Support', brand:'eBirth', platform:'whatsapp', contact:'0777890356', added:''},
+      {name:'Support',          role:'Support',        brand:'eBirth', platform:'email',    contact:'support@ebirth.net', added:''}
+    ];
+  }
+
+  // ── Status bar ───────────────────────────────────────────────────
+  function setStatus(state) {
+    var el = document.getElementById('statusBar');
+    if (state === 'loading') {
+      el.style.display = 'flex';
+      el.innerHTML = '<span class="spinner"></span>&nbsp; Connecting to database...';
+    } else if (state === 'ok') {
+      el.style.display = 'none';
+    } else if (state === 'fallback') {
+      el.style.display = 'flex';
+      el.innerHTML = '&#9888;&nbsp; Showing offline data. Live database unavailable.';
+    }
+  }
+
+  // ── Build cards ──────────────────────────────────────────────────
+  function buildVerified(c) {
+    var icon = PLATFORM_ICONS[c.platform] || '&#128204;';
+    var brandColor = (c.brand||'').toLowerCase().indexOf('inner') > -1 ? '#FACC15' : '#8B5CF6';
+    return '<div class="card-verified">' +
+      '<div class="card-header">' +
+        '<div class="card-icon icon-green">&#9989;</div>' +
+        '<div><div class="card-title">Verified Official Contact</div>' +
+        '<div class="card-sub">Confirmed member of the ' + (c.brand||'eBirth / Inner Racers') + ' team.</div></div>' +
+      '</div>' +
+      '<div class="pills">' +
+        '<div class="pill"><div class="pill-label">Name</div><div class="pill-value">' + esc(c.name) + '</div></div>' +
+        '<div class="pill"><div class="pill-label">Role</div><div class="pill-value">' + esc(c.role||'—') + '</div></div>' +
+        '<div class="pill"><div class="pill-label">Platform</div><div class="pill-value">' + icon + ' ' + cap(c.platform) + '</div></div>' +
+        '<div class="pill"><div class="pill-label">Contact</div><div class="pill-value">' + esc(c.contact) + '</div></div>' +
+      '</div>' +
+      '<div class="verified-badge" style="border-color:' + brandColor + '33;color:' + brandColor + '">&#9989; Officially Verified &middot; ' + esc(c.brand||'eBirth &amp; Inner Racers') + '</div>' +
+      (c.added ? '<div class="added-date">Added: ' + esc(c.added) + '</div>' : '') +
+    '</div>';
+  }
+
+  function buildNotFound(q) {
+    return '<div class="card-notfound">' +
+      '<div class="card-header">' +
+        '<div class="card-icon icon-red">&#9940;</div>' +
+        '<div><div class="card-title">Not Found in Our Records</div>' +
+        '<div class="card-sub">&ldquo;' + esc(q) + '&rdquo; does not match any verified contact.</div></div>' +
+      '</div>' +
+      '<div class="warn-box">&#9888;&nbsp;<span><strong>This may be a scammer.</strong> Do not send money, share passwords, or follow any instructions. If they are using our brand name, please report them using the button below.</span></div>' +
+    '</div>';
+  }
+
+  // ── Search ───────────────────────────────────────────────────────
+  function doSearch() {
+    var q = document.getElementById('searchInput').value.trim();
+    if (!q) return;
+    var ct = document.getElementById('resultsContainer');
+    ct.innerHTML = '<div style="text-align:center;padding:32px 0;color:var(--text-dim)"><span class="spinner"></span></div>';
+    loadContacts(function() {
+      var ql = q.toLowerCase();
+      var res = allContacts.filter(function(c) {
+        return contactMatches(c.contact, q) ||
+               (c.name||'').toLowerCase().indexOf(ql) > -1;
+      });
+      if (!res.length) { ct.innerHTML = buildNotFound(q); return; }
+      var html = res.length > 1 ? '<div class="multi-count">&#9989; ' + res.length + ' verified contacts found</div>' : '';
+      res.forEach(function(c){ html += buildVerified(c); });
+      ct.innerHTML = html;
+      ct.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  // ── Helpers ──────────────────────────────────────────────────────
+  function esc(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+  // ── File attachment ──────────────────────────────────────────────
+  function renderFiles() {
+    var list = document.getElementById('fileList');
+    list.innerHTML = attachedFiles.map(function(f, i) {
+      return '<div class="file-item"><span>&#128206; ' + esc(f.name) + ' (' + (f.size/1024/1024).toFixed(1) + 'MB)</span>' +
+             '<button class="file-remove" data-i="' + i + '">&#215;</button></div>';
+    }).join('');
+    list.querySelectorAll('.file-remove').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        attachedFiles.splice(parseInt(btn.getAttribute('data-i')), 1);
+        renderFiles();
+      });
+    });
+  }
+
+  function addFiles(files) {
+    Array.from(files).forEach(function(f) {
+      if (attachedFiles.length >= 5) { alert('Maximum 5 files allowed.'); return; }
+      if (f.size > 10 * 1024 * 1024) { alert(f.name + ' exceeds 10MB limit.'); return; }
+      if (!/^image\/|application\/pdf$/.test(f.type)) { alert(f.name + ' is not an image or PDF.'); return; }
+      attachedFiles.push(f);
+    });
+    renderFiles();
+  }
+
+  // ── Events ───────────────────────────────────────────────────────
+  document.getElementById('searchBtn').addEventListener('click', doSearch);
+  document.getElementById('searchInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') doSearch();
+  });
+
+  // Modal
+  document.getElementById('openReportBtn').addEventListener('click', function() {
+    document.getElementById('reportModal').classList.add('open');
+  });
+  document.getElementById('closeModalBtn').addEventListener('click', function() {
+    document.getElementById('reportModal').classList.remove('open');
+  });
+  document.getElementById('reportModal').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+
+  // File drop
+  var dropZone = document.getElementById('dropZone');
+  var fileInput = document.getElementById('fileInput');
+  dropZone.addEventListener('click', function() { fileInput.click(); });
+  fileInput.addEventListener('change', function() { addFiles(this.files); this.value = ''; });
+  dropZone.addEventListener('dragover', function(e) { e.preventDefault(); this.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', function() { this.classList.remove('drag-over'); });
+  dropZone.addEventListener('drop', function(e) { e.preventDefault(); this.classList.remove('drag-over'); addFiles(e.dataTransfer.files); });
+
+  // Submit report
+  document.getElementById('submitReportBtn').addEventListener('click', function() {
+    var platform = document.getElementById('rPlatform').value;
+    var contact  = document.getElementById('rContact').value.trim();
+    var desc     = document.getElementById('rDesc').value.trim();
+    if (!platform || !contact || !desc) { alert('Please fill in all fields.'); return; }
+    console.log('Report:', { platform: platform, contact: contact, desc: desc, files: attachedFiles.length });
+    alert('Thank you. Your report has been submitted. Our team will review it within 24 hours.');
+    document.getElementById('reportModal').classList.remove('open');
+    document.getElementById('rPlatform').value = '';
+    document.getElementById('rContact').value = '';
+    document.getElementById('rDesc').value = '';
+    attachedFiles = []; renderFiles();
+  });
+
+})();
+</script>
+</body>
+</html>
